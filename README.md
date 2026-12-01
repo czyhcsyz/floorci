@@ -124,7 +124,7 @@ any departures from the tested range in `untested`); `res.tables_built` lists th
 | `average` | `0.95` | target for the coverage averaged over the tasks |
 | `label_step` | smallest gap between observed labels | label resolution, used for the fallback standard error |
 | `cache_dir` | `~/.cache/floorci` (or `$FLOORCI_CACHE`) | where the lookup tables are kept |
-| `allow_untested` | `False` | compute outside the tested range, with a warning, instead of refusing |
+| `allow_untested` | `False` | relax the tested-range checks, with warnings; validity checks and parameter limits still apply |
 | `build_tables` | `True` | if `False`, a missing table raises `MissingTablesError` instead of being built |
 | `n_jobs` | available cores, at most 8 | threads for building missing tables (`-1`: all cores); the results do not depend on it |
 | `progress` | `None` | `None`: one line on standard error when tables are built; `False`: silent; a function (for example `print`): that line and one per table |
