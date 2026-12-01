@@ -2,40 +2,33 @@
 
 <h1>floorci</h1>
 
-<p><b>Confidence intervals for many tasks with a few human labels each:<br>
-a coverage floor for every task, and a higher coverage target on average.</b></p>
+<p><b>Borrow strength across tasks, with a floor for each.</b></p>
 
 [![tests](https://github.com/czyhcsyz/floorci/actions/workflows/tests.yml/badge.svg)](https://github.com/czyhcsyz/floorci/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-[Quick start](#-quick-start) | [Examples](examples/) | [Options](#-options) | [Limitations](#-assumptions-and-limitations) | [How it works](#-how-it-works)
+[Quick start](#-quick-start) | [Examples](examples/) | [Options](#-options) | [How it works](#-how-it-works) | [Limitations](#-assumptions-and-limitations)
 
 </div>
 
-floorci computes confidence intervals for many tasks at once, when each task has a few human labels and a judge (for
-example, an LLM) has scored every item. Under the [assumptions](#-assumptions-and-limitations), every task's
-interval covers the task's mean with probability at least a **floor** (90% by default), and the coverage averaged over
-the tasks reaches a higher **target** (95% by default).
-A task's mean is the average human label over all of its items, labelled or not.
+floorci is a Python package for estimating average human ratings in many evaluation tasks at once. It combines
+human labels on a subset of items with judge scores (for example, from an LLM) available for every item, and returns
+one confidence interval per task.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview_dark.png">
-  <img alt="Overview in three panels. 1: one task's interval combines its human labels with the judge's scores and leans toward a centre borrowed from the other tasks. 2: with the default settings, tasks near their centre get more than 90% coverage and the farthest tasks keep the 90% floor. 3: on four real datasets, coverage held on chatbot votes and survey ratings and fell short on skewed star ratings." src="docs/overview_light.png">
-</picture>
-
-Each task borrows a **centre** from the other tasks: a prediction of its mean from the judge's mean score, fitted
-on the other tasks. Its interval leans toward that centre. Tasks whose mean is close to their centre are covered
-with more than the floor probability; tasks far from it keep the floor.
+Choose a coverage floor for individual tasks and a higher average coverage target across tasks. The defaults are 90%
+and 95%; coverage guarantees depend on the [assumptions](#-assumptions-and-limitations) below.
 
 ## ✨ Key features
 
-* 📉 **Shorter when the judge is informative.** Intervals come out shorter than the usual symmetric interval
-  (estimate ± t × standard error) when the judge tracks the task means, and wider when it does not.
-* 🧩 **One call, one table.** A long table of items goes in (task, judge score, label); one row per task comes out,
-  with the symmetric interval alongside. Also available from the command line.
-* 🛑 **Refuses what it cannot handle.** Inputs for which the method is undefined or untested are refused, with a
-  message naming the tasks or rows at fault.
+* 📉 **Shorter intervals by borrowing strength.** Each task draws on the judge's scores and information from other
+  tasks. When the judge tracks task means, this borrowing can produce shorter intervals on average than task-by-task
+  symmetric intervals (estimate ± t × standard error).
+* 🧱 **No task left behind.** Intervals calibrated only for average coverage can leave some tasks poorly covered.
+  Under the [stated assumptions](#-assumptions-and-limitations), floorci retains a coverage floor for every task,
+  including those far from their predicted centres, while targeting higher coverage on average.
+* 🧩 **One call, ready-to-use defaults.** Pass a table of items and get one interval per task, with the usual
+  symmetric interval alongside for comparison. The coverage curve's slope is selected automatically.
 
 ## 📦 Installation
 
@@ -77,6 +70,13 @@ The first run builds a few lookup tables and keeps them in `~/.cache/floorci` (s
 [Speed and memory](#-speed-and-memory)). `examples/synthetic_example.py` runs the same example and checks the
 intervals against the true task means.
 
+## 🔍 Overview
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview_dark.png">
+  <img alt="Overview in three panels. 1: one task's interval combines its human labels with the judge's scores and leans toward a centre borrowed from the other tasks. 2: with the default settings, tasks near their centre get more than 90% coverage and the farthest tasks keep the 90% floor. 3: on four real datasets, coverage held on chatbot votes and survey ratings and fell short on skewed star ratings." src="docs/overview_light.png">
+</picture>
+
 ## 📥 Input
 
 One row per item, for all tasks:
@@ -89,13 +89,17 @@ One row per item, for all tasks:
 
 Other column names can be passed as `task=`, `score=`, `label=` (or `--task`, `--score`, `--label`).
 
+Inputs are checked before computation, and error messages identify the affected tasks or rows. Settings or data
+outside the [tested range](#-assumptions-and-limitations) are refused by default. `allow_untested=True` relaxes the
+tested-range checks and issues warnings; input validity checks and supported parameter limits still apply.
+
 ## 📤 Output
 
 `res.table` has one row per task:
 
 | column | meaning |
 | --- | --- |
-| `lower`, `upper` | the interval |
+| `lower`, `upper` | the interval for the task's mean: the average human label over all its items, labelled or not |
 | `sym_lower`, `sym_upper` | the symmetric interval at the floor level, for comparison |
 | `base_estimate`, `base_se` | the task's own estimate (labels plus judge scores, PPI++) and its standard error |
 | `centre`, `tau` | the centre borrowed from the other tasks and the estimated scale of its error |
@@ -133,36 +137,42 @@ far from their centre get wider intervals.
 
 ## 📊 Speed and memory
 
-The first run builds the lookup tables it needs, about two seconds each and up to eight at once, and keeps them for
-later runs; tasks with different numbers of labels need more tables. With the tables cached, 1,000 tasks take under
-a second. Memory grows with the square of the number of tasks.
+Lookup tables are built on first use and cached for later calls; tasks with different numbers of labels need more
+of them. By default, up to eight tables are built in parallel. Memory use grows quadratically with the number of
+tasks.
+
+## 🧠 How it works
+
+Each task's estimate combines its labels with the judge's scores on all its items (PPI++), with the judge's weight
+estimated from the other tasks. Each task also borrows a **centre** from the other tasks: a leave-one-out
+regression of their estimates on the judge's mean score in each task, evaluated at this task; the scale of its
+error is estimated from the same tasks. Target coverage is highest for a task whose mean equals its centre and falls
+with the squared distance between them, at a rate set by the slope f, down to the floor (middle panel of the
+figure). The slope is set automatically: 0.45 for the default floor and average, and from a tabulated rule for other
+values. The interval spans the candidate means whose acceptance region, read from a lookup table, contains the data,
+so it leans toward the centre.
+
+When the judge's scores track the task means, the centres are close and the intervals tend to be shorter than the
+symmetric ones; when they do not, the intervals can be wider.
+
+The method and its proofs are in a paper under review.
 
 ## 📐 Assumptions and limitations
 
-* The tasks are fixed in advance, not chosen after seeing the results.
-* The tasks do not overlap and are independent: tasks that share items or annotators do not qualify.
-* Within each task, the labelled items are a simple random sample of the task's items.
-* Labels are numbers.
+Coverage guarantees assume that:
+
+* tasks are defined before inspecting the evaluation results;
+* tasks do not share items or annotators, and are independent;
+* within each task, the labelled items are a simple random sample of its items;
+* labels are numbers.
 
 Under these conditions and a normal model for each task (label and judge score jointly normal over its items),
 the floor holds for every task, whatever the other tasks look like; the average target holds as the number of tasks
 grows. On real data both are approximate. Coverage can fall short for tasks far from their centre when labels are
 0/1 with means near 0 or 1 (floorci warns) or are heavily skewed.
 
-`intervals` refuses settings and data outside the tested range (averages from 0.80 to 0.99, a floor of at least
-2 × average − 1, at least 10 labels per task and at least 33 tasks) unless `allow_untested=True`, and then warns.
-
-## 🧠 How it works
-
-Each task's estimate combines its labels with the judge's scores on all its items (PPI++), with the judge's weight
-estimated from the other tasks. The centre is a leave-one-out regression of the other tasks' estimates on the
-judge's mean score in each task, and the scale of its error is estimated from the same tasks. Target coverage is
-highest for a task whose mean equals its centre and falls with the squared distance between them, at a rate set by
-the slope f, down to the floor (middle panel of the figure). The slope is set automatically: 0.45 for the default
-floor and average, and from a tabulated rule for other values. The interval spans the candidate means whose
-acceptance region, read from a lookup table, contains the data.
-
-The method and its proofs are in a paper under review.
+The tested range is averages from 0.80 to 0.99, a floor of at least 2 × average − 1, at least 10 labels per task
+and at least 33 tasks.
 
 ## 🧪 Tests
 
