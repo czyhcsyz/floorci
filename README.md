@@ -30,6 +30,13 @@ and 95%; coverage guarantees depend on the [assumptions](#-assumptions-and-limit
 * 🧩 **One call, ready-to-use defaults.** Pass a table of items and get one interval per task, with the usual
   symmetric interval alongside for comparison. The coverage curve's slope is selected automatically.
 
+## 🔍 Overview
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview_dark.png">
+  <img alt="Overview in three panels. 1: one task's interval combines its human labels with the judge's scores and leans toward a centre borrowed from the other tasks. 2: with the default settings, tasks near their centre get more than 90% coverage and the farthest tasks keep the 90% floor. 3: on four real datasets, coverage held on chatbot votes and survey ratings and fell short on skewed star ratings." src="docs/overview_light.png">
+</picture>
+
 ## 📦 Installation
 
 ```bash
@@ -69,13 +76,6 @@ floorci data.csv -o intervals.csv
 The first run builds a few lookup tables and keeps them in `~/.cache/floorci` (see
 [Speed and memory](#-speed-and-memory)). `examples/synthetic_example.py` runs the same example and checks the
 intervals against the true task means.
-
-## 🔍 Overview
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/overview_dark.png">
-  <img alt="Overview in three panels. 1: one task's interval combines its human labels with the judge's scores and leans toward a centre borrowed from the other tasks. 2: with the default settings, tasks near their centre get more than 90% coverage and the farthest tasks keep the 90% floor. 3: on four real datasets, coverage held on chatbot votes and survey ratings and fell short on skewed star ratings." src="docs/overview_light.png">
-</picture>
 
 ## 📥 Input
 
@@ -154,8 +154,6 @@ so it leans toward the centre.
 
 When the judge's scores track the task means, the centres are close and the intervals tend to be shorter than the
 symmetric ones; when they do not, the intervals can be wider.
-
-The method and its proofs are in a paper under review.
 
 ## 📐 Assumptions and limitations
 
