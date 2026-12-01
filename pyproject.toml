@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "floorci"
+version = "0.1.0"
+description = "Per-task intervals with a coverage floor and a batch-average target for LLM-judge evaluations"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Zhu Huang"}]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.23.2", "scipy>=1.13", "pandas>=1.5"]
+
+[project.urls]
+Homepage = "https://github.com/czyhcsyz/floorci"
+
+[project.scripts]
+floorci = "floorci.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+floorci = ["data/*.json"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "preserve"
