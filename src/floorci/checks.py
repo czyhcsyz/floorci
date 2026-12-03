@@ -12,7 +12,7 @@ import numpy as np
 AVG_MIN, AVG_MAX = 0.80, 0.99
 N_MIN_TESTED = 10
 K_MIN_TESTED = 33
-N_MIN = 5  # the paper's boundedness theorem needs n - 1 > 3 under the t(3) reference
+N_MIN = 5  # bounded intervals need n - 1 > 3 under the t(3) reference
 K_MIN = 3  # the leave-one-out and leave-two-out steps need at least three tasks
 GMAX = 0.9995
 

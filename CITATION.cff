@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use floorci, please cite it as below."
+type: software
+title: "floorci: per-task intervals with a coverage floor and a batch-average target for LLM-judge evaluations"
+authors:
+  - family-names: Huang
+    given-names: Zhu
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/czyhcsyz/floorci"
+url: "https://github.com/czyhcsyz/floorci"

@@ -8,7 +8,7 @@
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-[Quick start](#-quick-start) | [Examples](examples/) | [Options](#-options) | [How it works](#-how-it-works) | [Limitations](#-assumptions-and-limitations)
+[Quick start](#-quick-start) | [Examples](examples/) | [Compare](#-how-it-compares) | [Options](#-options) | [How it works](#-how-it-works) | [Limitations](#-assumptions-and-limitations)
 
 </div>
 
@@ -16,17 +16,16 @@ floorci is a Python package for estimating average human ratings in many evaluat
 human labels on a subset of items with judge scores (for example, from an LLM) available for every item, and returns
 one confidence interval per task.
 
-Choose a coverage floor for individual tasks and a higher average coverage target across tasks. The defaults are 90%
-and 95%; coverage guarantees depend on the [assumptions](#-assumptions-and-limitations) below.
+Choose a coverage floor for each task and a higher target for the coverage averaged over tasks; the defaults are 90%
+and 95%.
 
 ## ✨ Key features
 
-* 📉 **Shorter intervals by borrowing strength.** Each task draws on the judge's scores and information from other
-  tasks. When the judge tracks task means, this borrowing can produce shorter intervals on average than task-by-task
-  symmetric intervals (estimate ± t × standard error).
-* 🧱 **No task left behind.** Intervals calibrated only for average coverage can leave some tasks poorly covered.
-  Under the [stated assumptions](#-assumptions-and-limitations), floorci retains a coverage floor for every task,
-  including those far from their predicted centres, while targeting higher coverage on average.
+* 📉 **Shorter intervals by borrowing strength.** Each task borrows from the judge's scores and from the other tasks;
+  when the judge tracks the task means, intervals tend to be shorter than task-by-task symmetric intervals.
+* 🧱 **No task left behind.** Every task keeps its coverage floor under the
+  [stated assumptions](#-assumptions-and-limitations), even far from its predicted centre, while the average over tasks
+  aims higher.
 * 🧩 **One call, ready-to-use defaults.** Pass a table of items and get one interval per task, with the usual
   symmetric interval alongside for comparison. The coverage curve's slope is selected automatically.
 
@@ -34,8 +33,21 @@ and 95%; coverage guarantees depend on the [assumptions](#-assumptions-and-limit
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/overview_dark.png">
-  <img alt="Overview in three panels. 1: one task's interval combines its human labels with the judge's scores and leans toward a centre borrowed from the other tasks. 2: with the default settings, tasks near their centre get more than 90% coverage and the farthest tasks keep the 90% floor. 3: on four real datasets, coverage held on chatbot votes and survey ratings and fell short on skewed star ratings." src="docs/overview_light.png">
+  <img alt="floorci overview in three panels. 1: one task's interval combines a few human labels with an AI judge's scores on every item and leans toward a centre learned from the other tasks; near the centre it is shorter than the task-by-task interval, and for a far task it still covers the truth. 2: the defaults, a 90% floor for each task and 95% on average; tasks near the centre get more coverage. 3: on four real datasets, floorci covers far tasks at least as well as borrowing with no floor, and is shorter than task by task on three of the four." src="docs/overview_light.png">
 </picture>
+
+<sub>Panel 3 uses two sets of Chatbot Arena comparisons, ANES feeling thermometers and Amazon reviews.</sub>
+
+## 🆚 How it compares
+
+| | Task by task | Borrowing, no floor | floorci |
+| --- | :---: | :---: | :---: |
+| Borrows strength across tasks, for shorter intervals | ❌ | ✅ | ✅ |
+| Keeps a coverage floor for every task, far ones included | ✅ | ❌ | ✅ |
+
+*Task by task*: the symmetric interval, estimate ± t × standard error, at the floor level. *Borrowing, no floor*:
+empirical Bayes intervals that target only the coverage averaged over tasks, such as the robust intervals of
+Armstrong, Kolesár and Plagborg-Møller (2022).
 
 ## 📦 Installation
 
@@ -152,8 +164,8 @@ figure). The slope is set automatically: 0.45 for the default floor and average,
 values. The interval spans the candidate means whose acceptance region, read from a lookup table, contains the data,
 so it leans toward the centre.
 
-When the judge's scores track the task means, the centres are close and the intervals tend to be shorter than the
-symmetric ones; when they do not, the intervals can be wider.
+If the judge's scores do not track the task means, the centres are far off and the intervals can be wider than the
+symmetric ones.
 
 ## 📐 Assumptions and limitations
 
@@ -167,7 +179,7 @@ Coverage guarantees assume that:
 Under these conditions and a normal model for each task (label and judge score jointly normal over its items),
 the floor holds for every task, whatever the other tasks look like; the average target holds as the number of tasks
 grows. On real data both are approximate. Coverage can fall short for tasks far from their centre when labels are
-0/1 with means near 0 or 1 (floorci warns) or are heavily skewed.
+0/1 with means near 0 or 1 (floorci warns) or are heavily skewed, as with the star ratings in the overview.
 
 The tested range is averages from 0.80 to 0.99, a floor of at least 2 × average − 1, at least 10 labels per task
 and at least 33 tasks.
@@ -187,7 +199,17 @@ Issues and pull requests are welcome. Please run the tests (`pytest`) before ope
 
 ## 🔗 Citation
 
-Paper under review; a citation will be added here when it is available.
+If you use floorci, please cite:
+
+```bibtex
+@software{huang2026floorci,
+  author  = {Huang, Zhu},
+  title   = {floorci: per-task intervals with a coverage floor and a batch-average target for LLM-judge evaluations},
+  year    = {2026},
+  version = {0.1.0},
+  url     = {https://github.com/czyhcsyz/floorci}
+}
+```
 
 ## 📄 License
 
