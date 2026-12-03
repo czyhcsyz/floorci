@@ -8,7 +8,7 @@
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-[Quick start](#-quick-start) | [Examples](examples/) | [Compare](#-compared-with-the-usual-ways) | [Options](#-options) | [How it works](#-how-it-works) | [Limitations](#-assumptions-and-limitations)
+[Quick start](#-quick-start) | [Examples](examples/) | [Compare](#-compared-with-other-approaches) | [Options](#-options) | [How it works](#-how-it-works) | [Limitations](#-assumptions-and-limitations)
 
 </div>
 
@@ -38,16 +38,19 @@ and 95%.
 
 <sub>Panel 3 uses two sets of Chatbot Arena comparisons, ANES feeling thermometers and Amazon reviews.</sub>
 
-## 🧭 Compared with the usual ways
+## 🧭 Compared with other approaches
 
-| | Task by task | Borrowing, no floor | floorci |
-| --- | :---: | :---: | :---: |
-| Borrows a centre from the other tasks, for shorter intervals | No | Yes | Yes |
-| Coverage floor for every task, far ones included | Yes | No, only on average | Yes |
+| | Task by task | FAB intervals | Borrowing, no floor | floorci |
+| --- | :---: | :---: | :---: | :---: |
+| Borrows a centre from the other tasks | No | Yes | Yes | Yes |
+| Coverage target for each task | Yes | Yes | No | Yes, the floor |
+| Coverage target for the average over tasks | Same as each task | Same as each task | Yes | Yes, higher than the floor |
 
-*Task by task*: the symmetric interval, estimate ± t × standard error, at the floor level. *Borrowing, no floor*:
-empirical Bayes intervals that target only the coverage averaged over tasks, such as the robust intervals of
-Armstrong, Kolesár and Plagborg-Møller (2022).
+*Task by task*: the symmetric interval, estimate ± t × standard error, at the floor level. *FAB intervals*
+(frequentist, assisted by Bayes; Yu and Hoff, 2018), including a prediction-powered version (Cortinovis and Caron,
+2025), lean toward a centre and keep the same coverage for every task. *Borrowing, no floor*: empirical Bayes
+intervals that target only the coverage averaged over tasks, such as the robust intervals of Armstrong, Kolesár and
+Plagborg-Møller (2022).
 
 ## 📦 Installation
 
