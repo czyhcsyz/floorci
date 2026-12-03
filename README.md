@@ -42,15 +42,14 @@ and 95%.
 
 | | Task by task | FAB intervals | Borrowing, no floor | floorci |
 | --- | :---: | :---: | :---: | :---: |
-| Borrows a centre from the other tasks | No | Yes | Yes | Yes |
-| Coverage target for each task | Yes | Yes | No | Yes, the floor |
-| Coverage target for the average over tasks | Same as each task | Same as each task | Yes | Yes, higher than the floor |
+| Leans toward a centre learned from the other tasks | No | Yes | Yes | Yes |
+| Coverage target | one level, for every task | one level, for every task | one level, for the average over tasks | two levels: a floor for every task, a higher one for the average |
 
-*Task by task*: the symmetric interval, estimate ± t × standard error, at the floor level. *FAB intervals*
-(frequentist, assisted by Bayes; Yu and Hoff, 2018), including a prediction-powered version (Cortinovis and Caron,
-2025), lean toward a centre and keep the same coverage for every task. *Borrowing, no floor*: empirical Bayes
-intervals that target only the coverage averaged over tasks, such as the robust intervals of Armstrong, Kolesár and
-Plagborg-Møller (2022).
+The extra coverage goes to tasks near their centre, where it costs little width; tasks far from it keep the floor.
+
+*Task by task*: the symmetric interval, estimate ± t × standard error. *FAB intervals*: frequentist, assisted by
+Bayes (Yu and Hoff, 2018), including a prediction-powered version (Cortinovis and Caron, 2025). *Borrowing, no
+floor*: empirical Bayes intervals, such as the robust intervals of Armstrong, Kolesár and Plagborg-Møller (2022).
 
 ## 📦 Installation
 
